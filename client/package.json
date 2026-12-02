@@ -18,6 +18,7 @@
     "npm-run-all": "^4.1.5",
     "path": "^0.12.7",
     "systemjs": "^0.21.4",
+    "typescript": "^3.6.4",
     "typestate": "^1.0.6"
   }
 }

@@ -12,8 +12,11 @@ const JUMP: number = 32; // Spacebar
 
 export class Player {
     private scene: BABYLON.Scene;
-    private keyDown: object = {};
-    private keyFired: object = {};
+    private keyDown: { [code: number]: boolean } = {};
+    private keyFired: { [code: number]: boolean } = {};
+    private onKeyDown: (evt: KeyboardEvent) => void;
+    private onKeyUp: (evt: KeyboardEvent) => void;
+    private onBlur: () => void;
     public playerMesh: BABYLON.Mesh;
     public id: string;
 
@@ -42,8 +45,13 @@ export class Player {
         lights.addShadowCaster(this.playerMesh);
 
         // Register event listener for keys
-        window.addEventListener('keydown', (event: KeyboardEvent) => { this.keyDownEvt(event); }, false);
-        window.addEventListener('keyup', (event: KeyboardEvent) => { this.keyUpEvt(event); }, false);
+        this.onKeyDown = (event: KeyboardEvent) => { this.keyDownEvt(event); };
+        this.onKeyUp = (event: KeyboardEvent) => { this.keyUpEvt(event); };
+        this.onBlur = () => { this.blurEvt(); };
+
+        window.addEventListener('keydown', this.onKeyDown, false);
+        window.addEventListener('keyup', this.onKeyUp, false);
+        window.addEventListener('blur', this.onBlur, false);
     } 
  
     private keyDownEvt(evt: KeyboardEvent) {
@@ -57,6 +65,11 @@ export class Player {
     private keyUpEvt(evt: KeyboardEvent) {
         this.keyDown[evt.keyCode] = false;
         this.keyFired[evt.keyCode] = false;
+    }
+
+    private blurEvt() {
+        this.keyDown = {};
+        this.keyFired = {};
     }
 
     private isOnGround(): boolean{
@@ -106,7 +119,7 @@ export class Player {
                 let jump_direction = new BABYLON.Vector3(0, 1, 0);
                 force = 20;
                 let jump: BABYLON.Vector3 = jump_direction.multiplyByFloats(force, force, force);
-                this.playerMesh.applyImpulse(direction.negate(), this.playerMesh.absolutePosition);
+                this.playerMesh.applyImpulse(jump, this.playerMesh.absolutePosition);
                 RouterService.sendInteraction(jump_direction, force);
             }
 
@@ -117,5 +130,23 @@ export class Player {
         this.playerMesh.physicsImpostor.setAngularVelocity(angularVelocity);
         this.playerMesh.physicsImpostor.setLinearVelocity(linearVelocity);
         this.playerMesh.position = position;
+    }
+
+    public dispose(lights?: Lights): void {
+        if (this.onKeyDown) window.removeEventListener('keydown', this.onKeyDown);
+        if (this.onKeyUp) window.removeEventListener('keyup', this.onKeyUp);
+        if (this.onBlur) window.removeEventListener('blur', this.onBlur);
+        if (lights && this.playerMesh) {
+            lights.removeShadowCaster(this.playerMesh);
+        }
+        if (this.playerMesh) {
+            if (this.playerMesh.physicsImpostor) {
+                this.playerMesh.physicsImpostor.dispose();
+            }
+            if (this.playerMesh.material) {
+                this.playerMesh.material.dispose(true, true);
+            }
+            this.playerMesh.dispose();
+        }
     }
 }
