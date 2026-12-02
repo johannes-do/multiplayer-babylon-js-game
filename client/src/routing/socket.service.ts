@@ -32,16 +32,28 @@ export namespace SocketService {
             id, 
             origin: "client" 
         });
-        socket.send(json);
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(json);
+        } else {
+            console.warn("[SocketService] Cannot send message, socket is not open:", type);
+        }
     }
 
     function handleMessage(e) {
-        let data: any = JSON.parse(e.data);
-        
-        if(data.origin === "client" && sendCallbacks[data.id] !== undefined){
-            sendCallbacks[data.id](data);
+        let data: any;
+        try {
+            data = JSON.parse(e.data);
+        } catch (err) {
+            console.error("[SocketService] Failed to parse message JSON:", err);
+            return;
         }
-        else {
+        
+        if(data && data.origin === "client" && sendCallbacks[data.id] !== undefined){
+            const cb = sendCallbacks[data.id];
+            delete sendCallbacks[data.id];
+            cb(data);
+        }
+        else if (data) {
             RouterService.routeMessages(data);
         }
         

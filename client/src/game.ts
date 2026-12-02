@@ -95,7 +95,9 @@ export class Game {
             if(updateDiff > 4) this.update_rate = newUpdate;
 
             var updateLabel = document.getElementById("update_label");
-            updateLabel.innerHTML = this.update_rate + " update/s";
+            if (updateLabel) {
+                updateLabel.innerHTML = this.update_rate + " update/s";
+            }
         }
         Object.keys(msg.players).forEach(key => {
             let config = msg.players[key];
@@ -103,7 +105,7 @@ export class Game {
             let angVelo: BABYLON.Vector3 = this.createVector(config.angularVelocity);
             let postion: BABYLON.Vector3 = this.createVector(config.position);
 
-            if (key === this.player.id) {
+            if (this.player && key === this.player.id) {
                 this.player.update(linVelo, angVelo, postion);
             }
             else {
@@ -125,7 +127,7 @@ export class Game {
     public removeEnemy(msg: any) {
         let enemy = this.enemys[msg.key];
         if (enemy !== undefined) {
-            enemy.playerMesh.dispose();
+            enemy.dispose(this.lights);
             delete this.enemys[msg.key];
         }
     }
@@ -134,12 +136,16 @@ export class Game {
         this.engine.runRenderLoop(() => {
             let deltaTime: number = this.engine.getDeltaTime();
 
-            this.player.applyMovement(this.camera, deltaTime);
+            if (this.player) {
+                this.player.applyMovement(this.camera, deltaTime);
+            }
             this.camera.followCamera();
             this.scene.render();
 
             var fpsLabel = document.getElementById("fps_label");
-            fpsLabel.innerHTML = this.engine.getFps().toFixed() + " fps";
+            if (fpsLabel) {
+                fpsLabel.innerHTML = this.engine.getFps().toFixed() + " fps";
+            }
         });
     }
 

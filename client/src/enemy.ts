@@ -35,4 +35,19 @@ export class Enemy {
         this.playerMesh.physicsImpostor.setLinearVelocity(linearVelocity);
         this.playerMesh.position = position;
     }
+
+    public dispose(lights?: Lights): void {
+        if (lights && this.playerMesh) {
+            lights.removeShadowCaster(this.playerMesh);
+        }
+        if (this.playerMesh) {
+            if (this.playerMesh.physicsImpostor) {
+                this.playerMesh.physicsImpostor.dispose();
+            }
+            if (this.playerMesh.material) {
+                this.playerMesh.material.dispose(true, true);
+            }
+            this.playerMesh.dispose();
+        }
+    }
 }

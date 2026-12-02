@@ -25,6 +25,14 @@ export class Lights{
     }
 
     public addShadowCaster(mesh: BABYLON.AbstractMesh){
-        this.shadowGenerator.getShadowMap().renderList.push(mesh);
+        if (this.shadowGenerator && this.shadowGenerator.getShadowMap() && this.shadowGenerator.getShadowMap().renderList) {
+            this.shadowGenerator.getShadowMap().renderList.push(mesh);
+        }
+    }
+
+    public removeShadowCaster(mesh: BABYLON.AbstractMesh){
+        if (this.shadowGenerator) {
+            this.shadowGenerator.removeShadowCaster(mesh);
+        }
     }
 }

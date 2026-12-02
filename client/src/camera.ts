@@ -22,7 +22,10 @@ export class Camera {
         // Lock cursor
         this.canvas.addEventListener("click", (evt) => {
             if (this.canvas.requestPointerLock) {
-                this.canvas.requestPointerLock();
+                const res = this.canvas.requestPointerLock();
+                if (res && res.catch) {
+                    res.catch(() => {});
+                }
             }
         }, false);
     }
